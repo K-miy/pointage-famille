@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pointage de famille</title>
+<meta name="claude:search" content="Feuille de pointage pour jeux de société en famille, pensée pour le Skyjo et les dominos. On ajoute les joueurs, on entre les points de chaque manche et l'appli calcule les totaux, le classement et le gagnant. Grandes cartes de joueurs colorées, barres de progression vers la limite, historique des manches modifiable.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffdf8,#16151a);--ink:light-dark(#1d1b22,#f3f0ea);--soft:light-dark(#6b6575,#a9a3b3);--card:light-dark(#ffffff,#211f27);--line:light-dark(#e7e1d6,#34313c);--red:#e2402f;--red2:light-dark(#c42f20,#ff6a57);--blue:#2a6fdb;--yel:#f5b82e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;font-weight:800;background:var(--line)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--red);color:#fff;padding:22px 0 26px}
+header .top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header h1{font-size:clamp(32px,6vw,48px)}
+.pips{display:inline-flex;gap:4px;vertical-align:middle;margin-right:10px}
+.pips i{width:12px;height:12px;border-radius:50%;background:#fff;display:block}
+.modes{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.modes button{background:rgba(255,255,255,.18);color:#fff}
+.modes button[aria-pressed=true]{background:#fff;color:var(--red)}
+.rules{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:14px;align-items:center;font-weight:700}
+.rules label{display:flex;gap:8px;align-items:center}
+.rules select,.rules input{background:#fff;color:#1d1b22;border:0;border-radius:10px;min-height:40px;padding:0 10px}
+.rules input{width:84px}
+#newGame{background:#1d1b22;color:#fff}
+</style>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <h1><span class="pips" aria-hidden="true"><i></i><i></i><i></i></span>Pointage de famille</h1>
+      <button id="newGame" type="button">Nouvelle partie</button>
+    </div>
+    <div class="modes" role="group" aria-label="Jeu">
+      <button type="button" data-mode="skyjo">Skyjo</button>
+      <button type="button" data-mode="dominos">Dominos</button>
+      <button type="button" data-mode="libre">Autre jeu</button>
+    </div>
+    <div class="rules">
+      <label>Gagnant
+        <select id="rule"><option value="low">le moins de points</option><option value="high">le plus de points</option></select>
+      </label>
+      <label>Fin de partie
+        <select id="end"><option value="score">à un score limite</option><option value="rounds">après un nombre de manches</option><option value="none">quand on veut</option></select>
+      </label>
+      <label id="limitWrap"><span id="limitLbl">Limite</span>
+        <input id="limit" type="number" inputmode="numeric" min="1">
+      </label>
+    </div>
+  </div>
+</header>
+
+<style>
+.board{padding:24px 0 8px}
+#banner{display:none;margin-bottom:18px;padding:18px 20px;border-radius:18px;background:var(--yel);color:#1d1b22;font-weight:800;font-size:20px}
+#banner.on{display:block}
+#banner b{font-family:"Baloo 2";font-size:30px;display:block;line-height:1.1}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:14px}
+.pc{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px 18px;position:relative;overflow:hidden}
+.pc.lead{border-color:var(--c)}
+.pc .rk{position:absolute;top:12px;right:14px;font-family:"Baloo 2";font-weight:800;font-size:22px;color:var(--soft)}
+.pc.lead .rk{color:var(--c)}
+.pc .nm{font-weight:800;font-size:18px;display:flex;gap:8px;align-items:center;padding-right:40px}
+.pc .dot{width:14px;height:14px;border-radius:50%;background:var(--c);flex:none}
+.pc .tot{font-family:"Baloo 2";font-weight:800;font-size:clamp(48px,9vw,68px);line-height:1;margin:8px 0 4px;color:var(--c)}
+.pc .last{color:var(--soft);font-size:14px}
+.bar{height:10px;border-radius:6px;background:var(--line);margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c);border-radius:6px;transition:width .4s}
+.empty{color:var(--soft);padding:24px;border:2px dashed var(--line);border-radius:20px;text-align:center}
+#sample{font-size:13px;color:var(--soft);margin:10px 0 0}
+</style>
+<section class="board wrap" aria-label="Classement">
+  <div id="banner" role="status"></div>
+  <div class="cards" id="cards"></div>
+  <p id="sample"></p>
+</section>
+
+<style>
+.entry{padding:20px 0}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px}
+.panel h2{font-size:28px;margin-bottom:12px}
+.rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+.er{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:light-dark(#f6f2ea,#2a2731)}
+.er .dot{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.er .n{flex:1;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.er input{width:84px;min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--card);text-align:center;font-weight:800;font-size:20px}
+.er .neg{width:44px;padding:0;font-size:20px}
+.er .neg[aria-pressed=true]{background:var(--blue);color:#fff}
+.closer{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:700}
+.closer select{min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);padding:0 10px}
+.closer small{color:var(--soft);font-weight:400;flex-basis:100%}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.go{background:var(--red);color:#fff;font-size:18px;padding:0 24px}
+#msg{color:var(--red2);font-weight:700;min-height:1.5em;margin-top:8px}
+</style>
+<section class="entry wrap">
+  <form class="panel" id="form" autocomplete="off">
+    <h2 id="formTitle">Manche 1</h2>
+    <div class="rows" id="inputs"></div>
+    <div class="closer" id="closerWrap">
+      <label for="closer">Qui a fermé la manche ?</label>
+      <select id="closer"></select>
+      <small>Au Skyjo, si celui qui ferme n'a pas strictement le plus petit score (et un score positif), ses points sont doublés automatiquement.</small>
+    </div>
+    <div class="acts">
+      <button class="go" type="submit" id="submitBtn">Ajouter la manche</button>
+      <button type="button" id="cancelEdit" hidden>Annuler la modification</button>
+      <button type="button" id="undo">Annuler la dernière manche</button>
+    </div>
+    <div id="msg" role="alert"></div>
+  </form>
+</section>
+
+<style>
+.hist{padding:8px 0 20px}
+.hist h2{font-size:28px;margin-bottom:10px}
+table{border-collapse:collapse;width:100%;background:var(--card);border-radius:16px;overflow:hidden}
+th,td{padding:10px 12px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:14px;color:var(--soft)}
+th span{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+td:first-child,th:first-child{text-align:left;font-weight:800}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:light-dark(#faf6ee,#28252e)}
+td.x2{color:var(--red2);font-weight:800}
+td.best{font-weight:800;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+tfoot td{font-family:"Baloo 2";font-weight:800;font-size:20px;border:0}
+.hint{color:var(--soft);font-size:14px;margin:8px 0 0}
+</style>
+<section class="hist wrap">
+  <h2>Manches</h2>
+  <div class="scroll"><table id="table"></table></div>
+  <p class="hint">Touchez une manche pour la corriger. Les points doublés sont en rouge, le meilleur score de chaque manche est souligné.</p>
+</section>
+
+<style>
+.players{padding:8px 0 28px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.pl{display:flex;flex-direction:column;gap:8px}
+.pr{display:flex;gap:8px;align-items:center}
+.pr input[type=text]{flex:1;min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--card);padding:0 12px;font-weight:700}
+.pr input[type=color]{width:44px;height:44px;border:0;padding:0;background:none;border-radius:10px}
+.pr .del{width:44px;padding:0;font-size:20px}
+.pr .del.sure{background:var(--red);color:#fff;width:auto;padding:0 12px;font-size:15px}
+.add{display:flex;gap:8px;margin-top:10px}
+.add input{flex:1;min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--card);padding:0 12px}
+.past li{padding:8px 0;border-bottom:1px solid var(--line)}
+.past ul{list-style:none;margin:0;padding:0}
+.past .d{color:var(--soft);font-size:14px}
+</style>
+<section class="players wrap two">
+  <div class="panel">
+    <h2>Joueurs</h2>
+    <div class="pl" id="plist"></div>
+    <form class="add" id="addForm">
+      <input id="newName" type="text" placeholder="Nom du joueur" maxlength="20" aria-label="Nom du joueur">
+      <button class="go" type="submit">Ajouter</button>
+    </form>
+  </div>
+  <div class="panel past">
+    <h2>Parties terminées</h2>
+    <ul id="past"></ul>
+  </div>
+</section>
+
+<script>
+{
+const KEY='pointage-famille-v1';
+const COLORS=['#e2402f','#2a6fdb','#1f9d6b','#f0a020','#8b4fd8','#e0559a','#1aa3b8','#6b5a4a'];
+const PRESETS={
+  skyjo:{rule:'low',end:'score',limit:100},
+  dominos:{rule:'low',end:'score',limit:100},
+  libre:{rule:'high',end:'none',limit:100}
+};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const uid=()=>Math.random().toString(36).slice(2,9);
+
+let S=null;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!Array.isArray(S.players)){
+  const p=['Papa','Maman','Léa','Max'].map((n,i)=>({id:uid(),name:n,color:COLORS[i]}));
+  const r=(a,c)=>({scores:Object.fromEntries(p.map((x,i)=>[x.id,a[i]])),closer:p[c].id,doubled:null});
+  S={mode:'skyjo',...PRESETS.skyjo,players:p,rounds:[r([12,-2,25,8],1),r([31,14,6,19],2),r([4,22,17,-5],3)],past:[],sample:true};
+}
+let editing=null; const neg={};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const totals=()=>{const t={};S.players.forEach(p=>t[p.id]=0);S.rounds.forEach(r=>S.players.forEach(p=>t[p.id]+=+(r.scores[p.id]||0)));return t};
+const ranked=t=>[...S.players].sort((a,b)=>S.rule==='low'?t[a.id]-t[b.id]:t[b.id]-t[a.id]);
+const over=t=>{
+  if(!S.players.length||!S.rounds.length)return false;
+  if(S.end==='score')return S.players.some(p=>S.rule==='low'?t[p.id]>=S.limit:t[p.id]>=S.limit);
+  if(S.end==='rounds')return S.rounds.length>=S.limit;
+  return false;
+};
+
+function renderRules(){
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.mode));
+  $('rule').value=S.rule;$('end').value=S.end;$('limit').value=S.limit;
+  $('limitWrap').style.display=S.end==='none'?'none':'flex';
+  $('limitLbl').textContent=S.end==='rounds'?'Manches':'Limite';
+  $('closerWrap').style.display=S.mode==='skyjo'&&S.players.length>1?'flex':'none';
+}
+
+function renderBoard(){
+  const t=totals(),r=ranked(t),done=over(t);
+  const max=Math.max(1,S.end==='score'?S.limit:Math.max(...S.players.map(p=>Math.abs(t[p.id])),1));
+  const last=S.rounds[S.rounds.length-1];
+  if(!S.players.length){$('cards').innerHTML='<div class="empty">Ajoutez des joueurs plus bas pour commencer.</div>'}
+  else $('cards').innerHTML=r.map((p,i)=>{
+    const rank=t[p.id]===t[r[0].id]?1:i+1;
+    const lv=last&&last.scores[p.id]!=null?`Dernière manche : ${last.scores[p.id]>0?'+':''}${last.scores[p.id]}${last.doubled===p.id?' (doublé)':''}`:'Pas encore de points';
+    const w=Math.max(0,Math.min(100,t[p.id]/max*100));
+    return `<div class="pc${rank===1&&S.rounds.length?' lead':''}" style="--c:${esc(p.color)}">
+      <div class="rk">${rank}<sup>${rank===1?'er':'e'}</sup></div>
+      <div class="nm"><span class="dot"></span>${esc(p.name)}</div>
+      <div class="tot">${t[p.id]}</div>
+      <div class="last">${lv}</div>
+      ${S.end==='score'?`<div class="bar" title="${t[p.id]} / ${S.limit}"><i style="width:${w}%"></i></div>`:''}
+    </div>`}).join('');
+  const b=$('banner');
+  if(done){
+    const best=t[r[0].id],win=r.filter(p=>t[p.id]===best).map(p=>p.name);
+    b.innerHTML=`<b>${win.map(esc).join(' et ')} ${win.length>1?'gagnent':'gagne'} !</b>Partie terminée avec ${best} points. Lancez une nouvelle partie quand vous êtes prêts.`;
+    b.classList.add('on');
+  }else if(S.end==='score'&&S.rounds.length&&S.players.length){
+    const top=Math.max(...S.players.map(p=>t[p.id]));
+    b.classList.remove('on');
+    if(S.rule==='low'&&top>=S.limit*.8){b.innerHTML=`<b>Ça chauffe</b>Quelqu'un approche des ${S.limit} points.`;b.classList.add('on')}
+  }else b.classList.remove('on');
+  $('sample').textContent=S.sample?'Partie d’exemple : appuyez sur « Nouvelle partie » pour repartir à zéro avec vos joueurs.':'';
+}
+
+function renderForm(){
+  const n=editing!=null?editing+1:S.rounds.length+1;
+  $('formTitle').textContent=editing!=null?`Corriger la manche ${n}`:`Manche ${n}`;
+  $('submitBtn').textContent=editing!=null?'Enregistrer':'Ajouter la manche';
+  $('cancelEdit').hidden=editing==null;
+  $('undo').hidden=editing!=null||!S.rounds.length;
+  const src=editing!=null?S.rounds[editing]:null;
+  S.players.forEach(p=>{const v=src?src.scores[p.id]:null;neg[p.id]=v!=null&&v<0});
+  $('inputs').innerHTML=S.players.map(p=>{
+    let v=src&&src.scores[p.id]!=null?src.scores[p.id]:'';
+    if(src&&src.doubled===p.id&&v!=='')v=v/2;
+    return `<div class="er" style="--c:${esc(p.color)}"><span class="dot"></span><label class="n" for="in-${p.id}">${esc(p.name)}</label>
+    <button type="button" class="neg" data-neg="${p.id}" aria-pressed="${neg[p.id]}" aria-label="Score négatif pour ${esc(p.name)}">±</button>
+    <input id="in-${p.id}" data-id="${p.id}" type="text" inputmode="numeric" pattern="[0-9]*" value="${v===''?'':Math.abs(v)}" placeholder="0"></div>`}).join('');
+  $('closer').innerHTML='<option value="">—</option>'+S.players.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
+  $('closer').value=src&&src.closer?src.closer:'';
+  $('msg').textContent='';
+}
+
+function renderTable(){
+  if(!S.rounds.length||!S.players.length){$('table').innerHTML='<tbody><tr><td style="color:var(--soft);font-weight:400">Aucune manche pour l’instant.</td></tr></tbody>';return}
+  const t=totals();
+  const head='<thead><tr><th>Manche</th>'+S.players.map(p=>`<th><span style="background:${esc(p.color)}"></span>${esc(p.name)}</th>`).join('')+'</tr></thead>';
+  const body=S.rounds.map((r,i)=>{
+    const vals=S.players.map(p=>+(r.scores[p.id]||0));
+    const best=S.rule==='low'?Math.min(...vals):Math.max(...vals);
+    return `<tr data-r="${i}" tabindex="0"><td>${i+1}</td>`+S.players.map((p,j)=>`<td class="${r.doubled===p.id?'x2':''}${vals[j]===best?' best':''}">${r.scores[p.id]!=null?r.scores[p.id]:'–'}</td>`).join('')+'</tr>'}).join('');
+  const foot='<tfoot><tr><td>Total</td>'+S.players.map(p=>`<td style="color:${esc(p.color)}">${t[p.id]}</td>`).join('')+'</tr></tfoot>';
+  $('table').innerHTML=head+'<tbody>'+body+'</tbody>'+foot;
+}
+
+function renderPlayers(){
+  $('plist').innerHTML=S.players.map(p=>`<div class="pr">
+    <input type="color" value="${esc(p.color)}" data-col="${p.id}" aria-label="Couleur de ${esc(p.name)}">
+    <input type="text" value="${esc(p.name)}" data-name="${p.id}" maxlength="20" aria-label="Nom">
+    <button type="button" class="del" data-del="${p.id}" aria-label="Retirer ${esc(p.name)}">×</button></div>`).join('');
+  $('past').innerHTML=S.past.length?S.past.slice().reverse().map(g=>`<li><b>${esc(g.winner)}</b> — ${esc(g.game)}, ${esc(g.score)}<div class="d">${esc(g.date)} · ${esc(g.detail)}</div></li>`).join(''):'<li class="d">Les gagnants des parties terminées s’afficheront ici.</li>';
+}
+
+function all(){renderRules();renderBoard();renderForm();renderTable();renderPlayers();save()}
+
+/* events */
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{S.mode=b.dataset.mode;Object.assign(S,PRESETS[S.mode]);all()}));
+$('rule').addEventListener('change',e=>{S.rule=e.target.value;all()});
+$('end').addEventListener('change',e=>{S.end=e.target.value;if(S.end==='rounds'&&S.limit>50)S.limit=10;if(S.end==='score'&&S.limit<20)S.limit=100;all()});
+$('limit').addEventListener('change',e=>{const v=parseInt(e.target.value,10);if(v>0)S.limit=v;all()});
+
+$('inputs').addEventListener('click',e=>{const b=e.target.closest('[data-neg]');if(!b)return;const id=b.dataset.neg;neg[id]=!neg[id];b.setAttribute('aria-pressed',neg[id])});
+$('inputs').addEventListener('input',e=>{const i=e.target;if(i.value.includes('-')){neg[i.dataset.id]=true;i.value=i.value.replace(/-/g,'');i.previousElementSibling.setAttribute('aria-pressed',true)}});
+
+$('form').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(!S.players.length){$('msg').textContent='Ajoutez au moins un joueur.';return}
+  const sc={};let any=false;
+  for(const p of S.players){
+    const raw=$('in-'+p.id).value.trim();
+    if(raw===''){sc[p.id]=0;continue}
+    if(!/^\d+$/.test(raw)){$('msg').textContent=`Le score de ${p.name} n’est pas un nombre.`;return}
+    sc[p.id]=(neg[p.id]?-1:1)*parseInt(raw,10);any=true;
+  }
+  if(!any&&!confirmEmpty){confirmEmpty=true;$('msg').textContent='Tous les scores sont à 0. Appuyez encore pour confirmer.';return}
+  confirmEmpty=false;
+  const closer=S.mode==='skyjo'?$('closer').value:'';
+  let doubled=null;
+  if(closer&&S.players.length>1){
+    const c=sc[closer],others=S.players.filter(p=>p.id!==closer).map(p=>sc[p.id]);
+    if(c>0&&others.some(o=>o<=c)){sc[closer]=c*2;doubled=closer}
+  }
+  const round={scores:sc,closer:closer||null,doubled};
+  if(S.sample){S.sample=false}
+  if(editing!=null){S.rounds[editing]=round;editing=null}else S.rounds.push(round);
+  all();
+  if(doubled){const p=S.players.find(x=>x.id===doubled);$('msg').textContent=`${p.name} a fermé sans avoir le plus petit score : points doublés.`}
+});
+let confirmEmpty=false;
+$('cancelEdit').addEventListener('click',()=>{editing=null;all()});
+$('undo').addEventListener('click',()=>{S.rounds.pop();all()});
+
+const pick=tr=>{if(!tr)return;editing=+tr.dataset.r;renderForm();$('form').scrollIntoView({behavior:'smooth',block:'start'})};
+$('table').addEventListener('click',e=>pick(e.target.closest('tr[data-r]')));
+$('table').addEventListener('keydown',e=>{if(e.key==='Enter')pick(e.target.closest('tr[data-r]'))});
+
+$('plist').addEventListener('change',e=>{
+  const n=e.target.dataset.name,c=e.target.dataset.col;
+  if(n){const p=S.players.find(x=>x.id===n);p.name=e.target.value.trim()||p.name}
+  if(c){S.players.find(x=>x.id===c).color=e.target.value}
+  all();
+});
+$('plist').addEventListener('click',e=>{
+  const b=e.target.closest('[data-del]');if(!b)return;
+  if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Retirer ?';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent='×'}},3000);return}
+  S.players=S.players.filter(p=>p.id!==b.dataset.del);editing=null;all();
+});
+$('addForm').addEventListener('submit',e=>{
+  e.preventDefault();const n=$('newName').value.trim();if(!n)return;
+  const used=S.players.map(p=>p.color);
+  S.players.push({id:uid(),name:n,color:COLORS.find(c=>!used.includes(c))||COLORS[S.players.length%COLORS.length]});
+  $('newName').value='';all();
+});
+
+let sureNew=false;
+$('newGame').addEventListener('click',()=>{
+  const t=totals();
+  if(S.rounds.length&&!over(t)&&!S.sample&&!sureNew){sureNew=true;$('newGame').textContent='Effacer la partie en cours ?';setTimeout(()=>{sureNew=false;$('newGame').textContent='Nouvelle partie'},3000);return}
+  if(S.rounds.length&&over(t)&&!S.sample){
+    const r=ranked(t),best=t[r[0].id];
+    S.past.push({winner:r.filter(p=>t[p.id]===best).map(p=>p.name).join(' et '),game:{skyjo:'Skyjo',dominos:'Dominos',libre:'Autre jeu'}[S.mode],score:best+' pts',
+      date:new Date().toLocaleDateString('fr-CA',{day:'numeric',month:'long',year:'numeric'}),detail:S.rounds.length+' manches · '+r.map(p=>p.name+' '+t[p.id]).join(', ')});
+    S.past=S.past.slice(-30);
+  }
+  sureNew=false;$('newGame').textContent='Nouvelle partie';
+  S.rounds=[];S.sample=false;editing=null;all();
+});
+
+all();
+}
+</script>
+</body>
+</html>
