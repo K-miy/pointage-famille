@@ -17,6 +17,7 @@ Feuille de pointage pour les jeux de société en famille : Skyjo, dominos ou n'
 - Historique des manches modifiable (toucher une manche pour la corriger)
 - Confirmation en deux touches pour annuler une manche, retirer un joueur ou effacer une partie en cours
 - Liste des parties terminées (30 dernières)
+- En français, anglais et espagnol : sélecteur dans l'en-tête ; au premier lancement, la langue du navigateur est choisie si elle est offerte, sinon le français
 - Sauvegarde automatique dans le navigateur (`localStorage`, clé `pointage-famille-v1`)
 
 ## Utilisation
@@ -30,7 +31,8 @@ GitHub Pages publie la branche `main` (dossier racine). Le fichier `CNAME` fixe 
 ## Structure
 
 Tout est dans `index.html` : le CSS dans des balises `<style>` par section, la logique dans le `<script>` en fin de page.
-L'état de la partie tient dans un seul objet `S` (`view`, `mode`, `rule`, `end`, `limit`, `players`, `rounds`, `past`).
+Les textes de l'interface sont dans le dictionnaire `T` (une entrée par langue) ; les éléments fixes de la page les reçoivent par les attributs `data-t` (texte), `data-tp` (placeholder) et `data-ta` (aria-label).
+L'état de la partie tient dans un seul objet `S` (`lang`, `view`, `mode`, `rule`, `end`, `limit`, `players`, `rounds`, `past`).
 
 ## Limites connues
 

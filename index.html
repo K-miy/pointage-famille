@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pointage de famille</title>
-<meta name="claude:search" content="Feuille de pointage pour jeux de société en famille, pensée pour le Skyjo et les dominos. On choisit le jeu et les joueurs, on entre les points de chaque manche et l'appli calcule les totaux, le classement et le gagnant. Classement compact avec saisie intégrée, barres de progression vers la limite, historique des manches modifiable.">
+<meta name="claude:search" content="Feuille de pointage pour jeux de société en famille, pensée pour le Skyjo et les dominos. On choisit le jeu et les joueurs, on entre les points de chaque manche et l'appli calcule les totaux, le classement et le gagnant. Classement compact avec saisie intégrée, barres de progression vers la limite, historique des manches modifiable. En français, anglais et espagnol.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
@@ -33,9 +33,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <style>
 header{background:var(--acc);color:#fff;padding:16px 0}
 header .top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+header .tools{display:flex;gap:8px;align-items:center}
 header h1{font-size:clamp(28px,6vw,40px)}
 .pips{display:inline-flex;gap:4px;vertical-align:middle;margin-right:10px}
 .pips i{width:10px;height:10px;border-radius:50%;background:#fff;display:block}
+#lang{min-height:44px;border:0;border-radius:12px;padding:0 8px;background:rgba(255,255,255,.18);color:#fff;font-weight:800}
+#lang option{color:#1d1b22}
 #newGame{background:#1d1b22;color:#fff}
 #newGame.sure{background:#fff;color:var(--red)}
 #summary{margin-top:10px;background:rgba(255,255,255,.18);color:#fff;font-weight:700;text-align:left;padding:8px 14px;width:100%}
@@ -44,10 +47,13 @@ header h1{font-size:clamp(28px,6vw,40px)}
 <header>
   <div class="wrap">
     <div class="top">
-      <h1><span class="pips" aria-hidden="true"><i></i><i></i><i></i></span>Pointage de famille</h1>
-      <button id="newGame" type="button">Nouvelle partie</button>
+      <h1><span class="pips" aria-hidden="true"><i></i><i></i><i></i></span><span data-t="title">Pointage de famille</span></h1>
+      <div class="tools">
+        <select id="lang" data-ta="language"><option value="fr">FR</option><option value="en">EN</option><option value="es">ES</option></select>
+        <button id="newGame" type="button" data-t="newGame">Nouvelle partie</button>
+      </div>
     </div>
-    <button id="summary" type="button"><span id="summaryTxt"></span><u>Modifier</u></button>
+    <button id="summary" type="button"><span id="summaryTxt"></span><u data-t="edit">Modifier</u></button>
   </div>
 </header>
 
@@ -72,38 +78,38 @@ header h1{font-size:clamp(28px,6vw,40px)}
 </style>
 <main id="setup" class="wrap">
   <section class="panel">
-    <h2>À quoi on joue ?</h2>
-    <div class="modes" role="group" aria-label="Jeu">
-      <button type="button" data-mode="skyjo">Skyjo</button>
-      <button type="button" data-mode="dominos">Dominos</button>
-      <button type="button" data-mode="uno">Uno</button>
-      <button type="button" data-mode="flip7">Flip 7</button>
-      <button type="button" data-mode="libre">Autre jeu</button>
+    <h2 data-t="whatGame">À quoi on joue ?</h2>
+    <div class="modes" role="group" data-ta="game">
+      <button type="button" data-mode="skyjo" data-t="g_skyjo">Skyjo</button>
+      <button type="button" data-mode="dominos" data-t="g_dominos">Dominos</button>
+      <button type="button" data-mode="uno" data-t="g_uno">Uno</button>
+      <button type="button" data-mode="flip7" data-t="g_flip7">Flip 7</button>
+      <button type="button" data-mode="libre" data-t="g_libre">Autre jeu</button>
     </div>
     <div class="rules">
-      <label>Gagnant
-        <select id="rule"><option value="low">le moins de points</option><option value="high">le plus de points</option></select>
+      <label><span data-t="winner">Gagnant</span>
+        <select id="rule"><option value="low" data-t="fewest">le moins de points</option><option value="high" data-t="most">le plus de points</option></select>
       </label>
-      <label>Fin de partie
-        <select id="end"><option value="score">à un score limite</option><option value="rounds">après un nombre de manches</option><option value="none">quand on veut</option></select>
+      <label><span data-t="gameEnds">Fin de partie</span>
+        <select id="end"><option value="score" data-t="endScore">à un score limite</option><option value="rounds" data-t="endRounds">après un nombre de manches</option><option value="none" data-t="endNone">quand on veut</option></select>
       </label>
-      <label id="limitWrap"><span id="limitLbl">Limite</span>
+      <label id="limitWrap"><span id="limitLbl"></span>
         <input id="limit" type="number" inputmode="numeric" min="1">
       </label>
     </div>
   </section>
   <section class="panel">
-    <h2>Qui joue ?</h2>
+    <h2 data-t="whoPlays">Qui joue ?</h2>
     <div class="pl" id="plist"></div>
     <form class="add" id="addForm">
-      <input id="newName" type="text" placeholder="Nom du joueur" maxlength="20" aria-label="Nom du joueur">
-      <button class="go" type="submit">Ajouter</button>
+      <input id="newName" type="text" maxlength="20" data-tp="playerName" data-ta="playerName">
+      <button class="go" type="submit" data-t="add">Ajouter</button>
     </form>
   </section>
-  <button class="go" type="button" id="start">Commencer la partie</button>
+  <button class="go" type="button" id="start"></button>
   <div class="msg" id="setupMsg" role="alert"></div>
   <section class="panel past">
-    <h2>Parties terminées</h2>
+    <h2 data-t="finished">Parties terminées</h2>
     <ul id="past"></ul>
   </section>
 </main>
@@ -138,17 +144,17 @@ header h1{font-size:clamp(28px,6vw,40px)}
 <main id="play" class="wrap">
   <div id="banner" role="status" hidden></div>
   <div class="endActs" id="endActs" hidden>
-    <button class="go" type="button" id="rematch">Revanche</button>
-    <button type="button" id="changeGame">Changer de jeu ou de joueurs</button>
+    <button class="go" type="button" id="rematch" data-t="rematch">Revanche</button>
+    <button type="button" id="changeGame" data-t="changeGame">Changer de jeu ou de joueurs</button>
   </div>
   <form class="panel" id="form" autocomplete="off">
-    <h2 id="formTitle">Manche 1</h2>
+    <h2 id="formTitle"></h2>
     <div class="rows" id="rows"></div>
     <p class="hint" id="modeHint"></p>
     <div class="acts">
-      <button class="go" type="submit" id="submitBtn">Ajouter la manche</button>
-      <button type="button" id="cancelEdit" hidden>Annuler la modification</button>
-      <button type="button" id="undo">Annuler la dernière manche</button>
+      <button class="go" type="submit" id="submitBtn"></button>
+      <button type="button" id="cancelEdit" data-t="cancelEdit" hidden>Annuler la modification</button>
+      <button type="button" id="undo" data-t="undo">Annuler la dernière manche</button>
     </div>
     <div class="msg" id="msg" role="alert"></div>
   </form>
@@ -168,9 +174,9 @@ td.best{font-weight:800;text-decoration:underline;text-decoration-thickness:3px;
 tfoot td{font-family:"Baloo 2";font-weight:800;font-size:20px;border:0}
 </style>
   <section class="hist">
-    <h2>Manches</h2>
+    <h2 data-t="rounds">Manches</h2>
     <div class="scroll"><table id="table"></table></div>
-    <p class="hint">Touchez une manche pour la corriger. Les points doublés sont en rouge, le meilleur score de chaque manche est souligné.</p>
+    <p class="hint" data-t="tableHint">Touchez une manche pour la corriger. Les points doublés sont en rouge, le meilleur score de chaque manche est souligné.</p>
   </section>
 </main>
 
@@ -185,11 +191,98 @@ const PRESETS={
   flip7:{rule:'high',end:'score',limit:200},
   libre:{rule:'high',end:'none',limit:100}
 };
-const GAMES={skyjo:'Skyjo',dominos:'Dominos',uno:'Uno',flip7:'Flip 7',libre:'Autre jeu'};
-const HINTS={
-  uno:'Entrez seulement les points du gagnant de la manche (la valeur des cartes qui restent aux autres). Les autres cases peuvent rester vides.',
-  flip7:'Un joueur qui a sauté (carte en double) marque 0.'
-};
+const LOCALES={fr:'fr-CA',en:'en-CA',es:'es'};
+const T={
+fr:{
+  title:'Pointage de famille',language:'Langue',newGame:'Nouvelle partie',edit:'Modifier',
+  whatGame:'À quoi on joue ?',game:'Jeu',g_skyjo:'Skyjo',g_dominos:'Dominos',g_uno:'Uno',g_flip7:'Flip 7',g_libre:'Autre jeu',
+  winner:'Gagnant',fewest:'le moins de points',most:'le plus de points',
+  gameEnds:'Fin de partie',endScore:'à un score limite',endRounds:'après un nombre de manches',endNone:'quand on veut',
+  limitScore:'Score limite',limitRounds:'Nombre de manches',
+  whoPlays:'Qui joue ?',playerName:'Nom du joueur',add:'Ajouter',start:'Commencer la partie',resume:'Revenir à la partie',
+  finished:'Parties terminées',rematch:'Revanche',changeGame:'Changer de jeu ou de joueurs',
+  rounds:'Manches',round:'Manche',total:'Total',
+  tableHint:'Touchez une manche pour la corriger. Les points doublés sont en rouge, le meilleur score de chaque manche est souligné.',
+  cancelEdit:'Annuler la modification',undo:'Annuler la dernière manche',addRound:'Ajouter la manche',save:'Enregistrer',
+  sumLow:'le moins de points gagne',sumHigh:'le plus de points gagne',sumScore:n=>`fin à ${n} points`,sumRounds:n=>`${n} manches`,sumNone:'fin libre',
+  seatOrder:'Ajoutez les joueurs dans l’ordre où vous êtes assis autour de la table.',
+  remove:'Retirer ?',removeP:n=>`Retirer ${n}`,colorP:n=>`Couleur de ${n}`,name:'Nom',
+  noPast:'Les gagnants des parties terminées s’afficheront ici.',
+  and:' et ',wins:(w,k)=>`${w} ${k>1?'gagnent':'gagne'} !`,overWith:n=>`Partie terminée avec ${n} points.`,
+  hot:'Ça chauffe',hotTxt:n=>`Quelqu’un approche des ${n} points.`,
+  finalRank:'Classement final',fixRound:n=>`Corriger la manche ${n}`,roundN:n=>`Manche ${n}`,
+  hint_skyjo:'Touchez « a fermé » sous le nom de celui qui a fini la manche. S’il n’a pas strictement le plus petit score (et un score positif), ses points sont doublés.',
+  hint_uno:'Entrez seulement les points du gagnant de la manche (la valeur des cartes qui restent aux autres). Les autres cases peuvent rester vides.',
+  hint_flip7:'Un joueur qui a sauté (carte en double) marque 0.',
+  noPlayers:'Aucun joueur. Touchez la ligne des règles, en haut, pour en ajouter.',
+  rankTitle:'Rang · points de la dernière manche',closed:'a fermé',negP:n=>`Score négatif pour ${n}`,
+  noRounds:'Aucune manche pour l’instant.',nRounds:n=>`${n} manches`,
+  needPlayer:'Ajoutez au moins un joueur.',notNumber:n=>`Le score de ${n} n’est pas un nombre.`,
+  missing:l=>`Il manque le score de ${l}. Appuyez encore pour compter 0.`,
+  doubled:n=>`${n} a fermé sans avoir le plus petit score : points doublés.`,
+  delRound:n=>`Effacer la manche ${n} ?`,eraseGame:'Effacer la partie en cours ?',
+  ord:n=>n===1?'er':'e'
+},
+en:{
+  title:'Family Scoreboard',language:'Language',newGame:'New game',edit:'Edit',
+  whatGame:'What are we playing?',game:'Game',g_skyjo:'Skyjo',g_dominos:'Dominoes',g_uno:'Uno',g_flip7:'Flip 7',g_libre:'Other game',
+  winner:'Winner',fewest:'fewest points',most:'most points',
+  gameEnds:'Game ends',endScore:'at a target score',endRounds:'after a number of rounds',endNone:'whenever we want',
+  limitScore:'Target score',limitRounds:'Number of rounds',
+  whoPlays:'Who’s playing?',playerName:'Player name',add:'Add',start:'Start the game',resume:'Back to the game',
+  finished:'Finished games',rematch:'Rematch',changeGame:'Change game or players',
+  rounds:'Rounds',round:'Round',total:'Total',
+  tableHint:'Tap a round to fix it. Doubled points are in red; the best score of each round is underlined.',
+  cancelEdit:'Cancel edit',undo:'Undo last round',addRound:'Add round',save:'Save',
+  sumLow:'fewest points wins',sumHigh:'most points wins',sumScore:n=>`ends at ${n} points`,sumRounds:n=>`${n} rounds`,sumNone:'no set end',
+  seatOrder:'Add players in the order you sit around the table.',
+  remove:'Remove?',removeP:n=>`Remove ${n}`,colorP:n=>`Colour for ${n}`,name:'Name',
+  noPast:'Winners of finished games will show up here.',
+  and:' and ',wins:(w,k)=>`${w} ${k>1?'win':'wins'}!`,overWith:n=>`Game over with ${n} points.`,
+  hot:'Getting close',hotTxt:n=>`Someone is nearing ${n} points.`,
+  finalRank:'Final standings',fixRound:n=>`Fix round ${n}`,roundN:n=>`Round ${n}`,
+  hint_skyjo:'Tap “went out” under the name of the player who ended the round. If they don’t have strictly the lowest score (and it’s positive), their points are doubled.',
+  hint_uno:'Enter only the round winner’s points (the value of the cards left in the other players’ hands). The other boxes can stay empty.',
+  hint_flip7:'A player who busted (duplicate card) scores 0.',
+  noPlayers:'No players. Tap the rules line at the top to add some.',
+  rankTitle:'Rank · last round points',closed:'went out',negP:n=>`Negative score for ${n}`,
+  noRounds:'No rounds yet.',nRounds:n=>`${n} rounds`,
+  needPlayer:'Add at least one player.',notNumber:n=>`${n}’s score isn’t a number.`,
+  missing:l=>`Missing score for ${l}. Press again to count 0.`,
+  doubled:n=>`${n} went out without the lowest score: points doubled.`,
+  delRound:n=>`Delete round ${n}?`,eraseGame:'Erase the current game?',
+  ord:n=>{const m=n%100;if(m>10&&m<14)return'th';return{1:'st',2:'nd',3:'rd'}[n%10]||'th'}
+},
+es:{
+  title:'Marcador familiar',language:'Idioma',newGame:'Nueva partida',edit:'Cambiar',
+  whatGame:'¿A qué jugamos?',game:'Juego',g_skyjo:'Skyjo',g_dominos:'Dominó',g_uno:'Uno',g_flip7:'Flip 7',g_libre:'Otro juego',
+  winner:'Gana',fewest:'quien tenga menos puntos',most:'quien tenga más puntos',
+  gameEnds:'Fin de la partida',endScore:'al llegar a una puntuación límite',endRounds:'tras un número de rondas',endNone:'cuando queramos',
+  limitScore:'Puntuación límite',limitRounds:'Número de rondas',
+  whoPlays:'¿Quién juega?',playerName:'Nombre del jugador',add:'Añadir',start:'Empezar la partida',resume:'Volver a la partida',
+  finished:'Partidas terminadas',rematch:'Revancha',changeGame:'Cambiar de juego o de jugadores',
+  rounds:'Rondas',round:'Ronda',total:'Total',
+  tableHint:'Toca una ronda para corregirla. Los puntos duplicados están en rojo; la mejor puntuación de cada ronda está subrayada.',
+  cancelEdit:'Cancelar la corrección',undo:'Deshacer la última ronda',addRound:'Añadir la ronda',save:'Guardar',
+  sumLow:'gana quien tenga menos puntos',sumHigh:'gana quien tenga más puntos',sumScore:n=>`termina en ${n} puntos`,sumRounds:n=>`${n} rondas`,sumNone:'sin final fijo',
+  seatOrder:'Añade a los jugadores en el orden en que están sentados alrededor de la mesa.',
+  remove:'¿Quitar?',removeP:n=>`Quitar a ${n}`,colorP:n=>`Color de ${n}`,name:'Nombre',
+  noPast:'Aquí aparecerán los ganadores de las partidas terminadas.',
+  and:' y ',wins:(w,k)=>`¡${k>1?'Ganan':'Gana'} ${w}!`,overWith:n=>`Partida terminada con ${n} puntos.`,
+  hot:'¡Se pone emocionante!',hotTxt:n=>`Alguien se acerca a los ${n} puntos.`,
+  finalRank:'Clasificación final',fixRound:n=>`Corregir la ronda ${n}`,roundN:n=>`Ronda ${n}`,
+  hint_skyjo:'Toca «cerró» bajo el nombre de quien terminó la ronda. Si no tiene estrictamente la puntuación más baja (y es positiva), sus puntos se duplican.',
+  hint_uno:'Introduce solo los puntos de quien ganó la ronda (el valor de las cartas que les quedan a los demás). Las otras casillas pueden quedar vacías.',
+  hint_flip7:'Quien se pasó (carta repetida) marca 0.',
+  noPlayers:'No hay jugadores. Toca la línea de reglas, arriba, para añadirlos.',
+  rankTitle:'Posición · puntos de la última ronda',closed:'cerró',negP:n=>`Puntuación negativa para ${n}`,
+  noRounds:'Todavía no hay rondas.',nRounds:n=>`${n} rondas`,
+  needPlayer:'Añade al menos un jugador.',notNumber:n=>`La puntuación de ${n} no es un número.`,
+  missing:l=>`Falta la puntuación de ${l}. Pulsa otra vez para contar 0.`,
+  doubled:n=>`${n} cerró sin tener la puntuación más baja: puntos duplicados.`,
+  delRound:n=>`¿Borrar la ronda ${n}?`,eraseGame:'¿Borrar la partida en curso?',
+  ord:()=>'º'
+}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -199,8 +292,11 @@ try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.players))S={mode:'skyjo',...PRESETS.skyjo,players:[],rounds:[],past:[]};
 if(S.sample){delete S.sample;S.rounds=[];S.view='setup'}
 if(!S.view)S.view=S.rounds.length?'play':'setup';
+if(!T[S.lang]){const l=(navigator.language||'fr').slice(0,2);S.lang=T[l]?l:'fr'}
 let editing=null,closer='',confirmMissing=false;const neg={};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const tx=(k,...a)=>{const v=T[S.lang][k];return typeof v==='function'?v(...a):v};
+const ord=n=>`${n}<sup>${tx('ord',n)}</sup>`;
 
 const totals=()=>{const t={};S.players.forEach(p=>t[p.id]=0);S.rounds.forEach(r=>S.players.forEach(p=>t[p.id]+=+(r.scores[p.id]||0)));return t};
 const ranked=t=>[...S.players].sort((a,b)=>S.rule==='low'?t[a.id]-t[b.id]:t[b.id]-t[a.id]);
@@ -210,14 +306,22 @@ const over=t=>{
   if(S.end==='rounds')return S.rounds.length>=S.limit;
   return false;
 };
-const summary=()=>[GAMES[S.mode],S.rule==='low'?'le moins de points gagne':'le plus de points gagne',
-  S.end==='score'?`fin à ${S.limit} points`:S.end==='rounds'?`${S.limit} manches`:'fin libre'].join(' · ');
+const summary=()=>[tx('g_'+S.mode),tx(S.rule==='low'?'sumLow':'sumHigh'),
+  S.end==='score'?tx('sumScore',S.limit):S.end==='rounds'?tx('sumRounds',S.limit):tx('sumNone')].join(' · ');
 
 /* deux touches pour confirmer une action destructive */
 function confirmTap(b,ask,fn){
   if(b.dataset.label){b.textContent=b.dataset.label;delete b.dataset.label;b.classList.remove('sure');fn();return}
   b.dataset.label=b.textContent;b.textContent=ask;b.classList.add('sure');
   setTimeout(()=>{if(b.dataset.label){b.textContent=b.dataset.label;delete b.dataset.label;b.classList.remove('sure')}},3000);
+}
+
+/* textes fixes de la page */
+function renderLang(){
+  document.documentElement.lang=S.lang;document.title=tx('title');$('lang').value=S.lang;
+  document.querySelectorAll('[data-t]').forEach(e=>{if(!e.dataset.label)e.textContent=tx(e.dataset.t)});
+  document.querySelectorAll('[data-tp]').forEach(e=>e.placeholder=tx(e.dataset.tp));
+  document.querySelectorAll('[data-ta]').forEach(e=>e.setAttribute('aria-label',tx(e.dataset.ta)));
 }
 
 function renderView(){
@@ -230,15 +334,19 @@ function renderSetup(){
   document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.mode));
   $('rule').value=S.rule;$('end').value=S.end;$('limit').value=S.limit;
   $('limitWrap').hidden=S.end==='none';
-  $('limitLbl').textContent=S.end==='rounds'?'Nombre de manches':'Score limite';
+  $('limitLbl').textContent=tx(S.end==='rounds'?'limitRounds':'limitScore');
   $('plist').innerHTML=S.players.length?S.players.map(p=>`<div class="pr">
-    <input type="color" value="${esc(p.color)}" data-col="${p.id}" aria-label="Couleur de ${esc(p.name)}">
-    <input type="text" value="${esc(p.name)}" data-name="${p.id}" maxlength="20" aria-label="Nom">
-    <button type="button" class="del" data-del="${p.id}" aria-label="Retirer ${esc(p.name)}">×</button></div>`).join('')
-    :'<p class="d">Ajoutez les joueurs dans l’ordre où vous êtes assis autour de la table.</p>';
-  $('start').textContent=S.rounds.length?'Revenir à la partie':'Commencer la partie';
+    <input type="color" value="${esc(p.color)}" data-col="${p.id}" aria-label="${esc(tx('colorP',p.name))}">
+    <input type="text" value="${esc(p.name)}" data-name="${p.id}" maxlength="20" aria-label="${tx('name')}">
+    <button type="button" class="del" data-del="${p.id}" aria-label="${esc(tx('removeP',p.name))}">×</button></div>`).join('')
+    :`<p class="d">${tx('seatOrder')}</p>`;
+  $('start').textContent=tx(S.rounds.length?'resume':'start');
   $('setupMsg').textContent='';
-  $('past').innerHTML=S.past.length?S.past.slice().reverse().map(g=>`<li><b>${esc(g.winner)}</b> · ${esc(g.game)}, ${esc(g.score)}<div class="d">${esc(g.date)} · ${esc(g.detail)}</div></li>`).join(''):'<li class="d">Les gagnants des parties terminées s’afficheront ici.</li>';
+  $('past').innerHTML=S.past.length?S.past.slice().reverse().map(g=>{
+    if(!g.ts)return `<li><b>${esc(g.winner)}</b> · ${esc(g.game)}, ${esc(g.score)}<div class="d">${esc(g.date)} · ${esc(g.detail)}</div></li>`;
+    const date=new Date(g.ts).toLocaleDateString(LOCALES[S.lang],{day:'numeric',month:'long',year:'numeric'});
+    return `<li><b>${esc(g.winners.join(tx('and')))}</b> · ${tx('g_'+g.mode)}, ${g.best} pts<div class="d">${date} · ${tx('nRounds',g.rounds)} · ${esc(g.ranking.map(([n,s])=>n+' '+s).join(', '))}</div></li>`;
+  }).join(''):`<li class="d">${tx('noPast')}</li>`;
 }
 
 function renderBanner(){
@@ -246,10 +354,10 @@ function renderBanner(){
   b.hidden=true;$('endActs').hidden=!done;
   if(done){
     const best=t[r[0].id],win=r.filter(p=>t[p.id]===best).map(p=>p.name);
-    b.innerHTML=`<b>${win.map(esc).join(' et ')} ${win.length>1?'gagnent':'gagne'} !</b>Partie terminée avec ${best} points.`;
+    b.innerHTML=`<b>${tx('wins',win.map(esc).join(tx('and')),win.length)}</b>${tx('overWith',best)}`;
     b.hidden=false;
   }else if(S.end==='score'&&S.rule==='low'&&S.rounds.length&&S.players.length&&Math.max(...S.players.map(p=>t[p.id]))>=S.limit*.8){
-    b.innerHTML=`<b>Ça chauffe</b>Quelqu’un approche des ${S.limit} points.`;b.hidden=false;
+    b.innerHTML=`<b>${tx('hot')}</b>${tx('hotTxt',S.limit)}`;b.hidden=false;
   }
 }
 
@@ -258,15 +366,15 @@ function renderForm(){
   const best=r.length?t[r[0].id]:0,last=S.rounds[S.rounds.length-1];
   const skyjo=S.mode==='skyjo'&&S.players.length>1&&!done;
   const n=editing!=null?editing+1:S.rounds.length+1;
-  $('formTitle').textContent=done?'Classement final':editing!=null?`Corriger la manche ${n}`:`Manche ${n}`;
-  $('submitBtn').textContent=editing!=null?'Enregistrer':'Ajouter la manche';
+  $('formTitle').textContent=done?tx('finalRank'):editing!=null?tx('fixRound',n):tx('roundN',n);
+  $('submitBtn').textContent=tx(editing!=null?'save':'addRound');
   $('submitBtn').hidden=done||!S.players.length;
   $('cancelEdit').hidden=editing==null;
   $('undo').hidden=editing!=null||!S.rounds.length;
-  $('modeHint').textContent=skyjo?'Touchez « a fermé » sous le nom de celui qui a fini la manche. S’il n’a pas strictement le plus petit score (et un score positif), ses points sont doublés.':done?'':HINTS[S.mode]||'';
+  $('modeHint').textContent=done?'':skyjo?tx('hint_skyjo'):(T[S.lang]['hint_'+S.mode]||'');
   const src=editing!=null?S.rounds[editing]:null;
   closer=src&&src.closer||'';
-  if(!S.players.length){$('rows').innerHTML='<p class="d">Aucun joueur. Touchez la ligne des règles, en haut, pour en ajouter.</p>';$('msg').textContent='';return}
+  if(!S.players.length){$('rows').innerHTML=`<p class="d">${tx('noPlayers')}</p>`;$('msg').textContent='';return}
   $('rows').innerHTML=S.players.map(p=>{
     const rank=r.findIndex(x=>t[x.id]===t[p.id])+1;
     let v=src&&src.scores[p.id]!=null?src.scores[p.id]:'';
@@ -277,10 +385,10 @@ function renderForm(){
     return `<div class="row${S.rounds.length&&t[p.id]===best?' lead':''}" style="--c:${esc(p.color)}">
       <div class="who">
         <div class="nm"><span class="dot"></span><label for="in-${p.id}">${esc(p.name)}</label></div>
-        <div class="sub">${S.rounds.length?`<span title="Rang · points de la dernière manche">${rank}<sup>${rank===1?'er':'e'}</sup>${lv?' · '+lv:''}</span>`:''}${skyjo?`<button type="button" class="chip" data-close="${p.id}" aria-pressed="${closer===p.id}">a fermé</button>`:''}</div>
+        <div class="sub">${S.rounds.length?`<span title="${tx('rankTitle')}">${ord(rank)}${lv?' · '+lv:''}</span>`:''}${skyjo?`<button type="button" class="chip" data-close="${p.id}" aria-pressed="${closer===p.id}">${tx('closed')}</button>`:''}</div>
       </div>
       <div class="tot">${t[p.id]}</div>
-      ${done?'':`<div class="in"><button type="button" class="neg" data-neg="${p.id}" aria-pressed="${neg[p.id]}" aria-label="Score négatif pour ${esc(p.name)}">±</button>
+      ${done?'':`<div class="in"><button type="button" class="neg" data-neg="${p.id}" aria-pressed="${neg[p.id]}" aria-label="${esc(tx('negP',p.name))}">±</button>
       <input id="in-${p.id}" data-id="${p.id}" type="text" inputmode="numeric" pattern="[0-9]*" value="${v===''?'':Math.abs(v)}" placeholder="0"></div>`}
       ${S.end==='score'?`<div class="bar" title="${t[p.id]} / ${S.limit}"><i style="width:${w}%"></i></div>`:''}
     </div>`}).join('');
@@ -288,29 +396,31 @@ function renderForm(){
 }
 
 function renderTable(){
-  if(!S.rounds.length||!S.players.length){$('table').innerHTML='<tbody><tr><td style="color:var(--soft);font-weight:400">Aucune manche pour l’instant.</td></tr></tbody>';return}
+  if(!S.rounds.length||!S.players.length){$('table').innerHTML=`<tbody><tr><td style="color:var(--soft);font-weight:400">${tx('noRounds')}</td></tr></tbody>`;return}
   const t=totals();
-  const head='<thead><tr><th>Manche</th>'+S.players.map(p=>`<th><span style="background:${esc(p.color)}"></span>${esc(p.name)}</th>`).join('')+'</tr></thead>';
+  const head=`<thead><tr><th>${tx('round')}</th>`+S.players.map(p=>`<th><span style="background:${esc(p.color)}"></span>${esc(p.name)}</th>`).join('')+'</tr></thead>';
   const body=S.rounds.map((r,i)=>{
     const vals=S.players.map(p=>+(r.scores[p.id]||0));
     const best=S.rule==='low'?Math.min(...vals):Math.max(...vals);
     return `<tr data-r="${i}" tabindex="0"><td>${i+1}</td>`+S.players.map((p,j)=>`<td class="${r.doubled===p.id?'x2':''}${vals[j]===best?' best':''}">${r.scores[p.id]!=null?r.scores[p.id]:'–'}</td>`).join('')+'</tr>'}).join('');
-  const foot='<tfoot><tr><td>Total</td>'+S.players.map(p=>`<td style="color:${esc(p.color)}">${t[p.id]}</td>`).join('')+'</tr></tfoot>';
+  const foot=`<tfoot><tr><td>${tx('total')}</td>`+S.players.map(p=>`<td style="color:${esc(p.color)}">${t[p.id]}</td>`).join('')+'</tr></tfoot>';
   $('table').innerHTML=head+'<tbody>'+body+'</tbody>'+foot;
 }
 
-function all(){renderView();renderSetup();renderBanner();renderForm();renderTable();save()}
+function all(){renderLang();renderView();renderSetup();renderBanner();renderForm();renderTable();save()}
 
 /* garde la partie terminée dans l'historique */
 function archive(){
   const t=totals();
   if(!S.rounds.length||!over(t))return;
   const r=ranked(t),best=t[r[0].id];
-  S.past.push({winner:r.filter(p=>t[p.id]===best).map(p=>p.name).join(' et '),game:GAMES[S.mode],score:best+' pts',
-    date:new Date().toLocaleDateString('fr-CA',{day:'numeric',month:'long',year:'numeric'}),detail:S.rounds.length+' manches · '+r.map(p=>p.name+' '+t[p.id]).join(', ')});
+  S.past.push({ts:Date.now(),mode:S.mode,best,rounds:S.rounds.length,
+    winners:r.filter(p=>t[p.id]===best).map(p=>p.name),ranking:r.map(p=>[p.name,t[p.id]])});
   S.past=S.past.slice(-30);
 }
 const toSetup=()=>{archive();S.rounds=[];editing=null;S.view='setup';all();scrollTo(0,0)};
+
+$('lang').addEventListener('change',e=>{S.lang=e.target.value;all()});
 
 /* préparation */
 document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{S.mode=b.dataset.mode;Object.assign(S,PRESETS[S.mode]);all()}));
@@ -325,7 +435,7 @@ $('plist').addEventListener('change',e=>{
 });
 $('plist').addEventListener('click',e=>{
   const b=e.target.closest('[data-del]');if(!b)return;
-  confirmTap(b,'Retirer ?',()=>{S.players=S.players.filter(p=>p.id!==b.dataset.del);editing=null;all()});
+  confirmTap(b,tx('remove'),()=>{S.players=S.players.filter(p=>p.id!==b.dataset.del);editing=null;all()});
 });
 $('addForm').addEventListener('submit',e=>{
   e.preventDefault();const n=$('newName').value.trim();if(!n)return;
@@ -334,7 +444,7 @@ $('addForm').addEventListener('submit',e=>{
   $('newName').value='';all();$('newName').focus();
 });
 $('start').addEventListener('click',()=>{
-  if(!S.players.length){$('setupMsg').textContent='Ajoutez au moins un joueur.';return}
+  if(!S.players.length){$('setupMsg').textContent=tx('needPlayer');return}
   S.view='play';all();scrollTo(0,0);
 });
 $('summary').addEventListener('click',()=>{S.view='setup';editing=null;all();scrollTo(0,0)});
@@ -357,10 +467,10 @@ $('form').addEventListener('submit',e=>{
   for(const p of S.players){
     const i=$('in-'+p.id),raw=i.value.trim();
     if(raw===''){sc[p.id]=0;miss.push(p.name);i.classList.add('miss');continue}
-    if(!/^\d+$/.test(raw)){$('msg').textContent=`Le score de ${p.name} n’est pas un nombre.`;return}
+    if(!/^\d+$/.test(raw)){$('msg').textContent=tx('notNumber',p.name);return}
     sc[p.id]=(neg[p.id]?-1:1)*parseInt(raw,10);
   }
-  if(miss.length&&S.mode!=='uno'&&!confirmMissing){confirmMissing=true;$('msg').textContent=`Il manque le score de ${miss.join(', ')}. Appuyez encore pour compter 0.`;return}
+  if(miss.length&&S.mode!=='uno'&&!confirmMissing){confirmMissing=true;$('msg').textContent=tx('missing',miss.join(', '));return}
   const c=S.mode==='skyjo'?closer:'';
   let doubled=null;
   if(c&&S.players.length>1){
@@ -371,19 +481,19 @@ $('form').addEventListener('submit',e=>{
   if(editing!=null){S.rounds[editing]=round;editing=null}else S.rounds.push(round);
   all();
   if(over(totals()))scrollTo(0,0);
-  if(doubled){const p=S.players.find(x=>x.id===doubled);$('msg').textContent=`${p.name} a fermé sans avoir le plus petit score : points doublés.`}
+  if(doubled){const p=S.players.find(x=>x.id===doubled);$('msg').textContent=tx('doubled',p.name)}
 });
 $('cancelEdit').addEventListener('click',()=>{editing=null;all()});
-$('undo').addEventListener('click',e=>confirmTap(e.currentTarget,`Effacer la manche ${S.rounds.length} ?`,()=>{S.rounds.pop();all()}));
+$('undo').addEventListener('click',e=>confirmTap(e.currentTarget,tx('delRound',S.rounds.length),()=>{S.rounds.pop();all()}));
 
-const pick=tr=>{if(!tr)return;editing=+tr.dataset.r;renderForm();$('form').scrollIntoView({behavior:'smooth',block:'start'})};
+const pick=row=>{if(!row)return;editing=+row.dataset.r;renderForm();$('form').scrollIntoView({behavior:'smooth',block:'start'})};
 $('table').addEventListener('click',e=>pick(e.target.closest('tr[data-r]')));
 $('table').addEventListener('keydown',e=>{if(e.key==='Enter')pick(e.target.closest('tr[data-r]'))});
 
 $('rematch').addEventListener('click',()=>{archive();S.rounds=[];editing=null;all();scrollTo(0,0)});
 $('changeGame').addEventListener('click',toSetup);
 $('newGame').addEventListener('click',e=>{
-  if(S.rounds.length&&!over(totals()))confirmTap(e.currentTarget,'Effacer la partie en cours ?',toSetup);
+  if(S.rounds.length&&!over(totals()))confirmTap(e.currentTarget,tx('eraseGame'),toSetup);
   else toSetup();
 });
 
