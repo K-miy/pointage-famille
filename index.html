@@ -99,10 +99,10 @@ header h1{font-size:clamp(28px,6vw,40px)}
     </div>
   </section>
   <section class="panel">
-    <h2 data-t="whoPlays">Qui joue ?</h2>
+    <h2 id="whoTitle"></h2>
     <div class="pl" id="plist"></div>
     <form class="add" id="addForm">
-      <input id="newName" type="text" maxlength="20" data-tp="playerName" data-ta="playerName">
+      <input id="newName" type="text" maxlength="20">
       <button class="go" type="submit" data-t="add">Ajouter</button>
     </form>
   </section>
@@ -186,11 +186,13 @@ const KEY='pointage-famille-v1';
 const COLORS=['#e2402f','#2a6fdb','#1f9d6b','#f0a020','#8b4fd8','#e0559a','#1aa3b8','#6b5a4a'];
 const PRESETS={
   skyjo:{rule:'low',end:'score',limit:100},
-  dominos:{rule:'low',end:'score',limit:100},
+  dominos:{rule:'high',end:'score',limit:100},
   uno:{rule:'high',end:'score',limit:500},
   flip7:{rule:'high',end:'score',limit:200},
   libre:{rule:'high',end:'none',limit:100}
 };
+const SOLO=['uno','dominos']; /* jeux où une seule ligne marque par manche */
+const TEAMS=['dominos']; /* jeux où chaque ligne est une équipe */
 const LOCALES={fr:'fr-CA',en:'en-CA',es:'es'};
 const T={
 fr:{
@@ -199,7 +201,7 @@ fr:{
   winner:'Gagnant',fewest:'le moins de points',most:'le plus de points',
   gameEnds:'Fin de partie',endScore:'à un score limite',endRounds:'après un nombre de manches',endNone:'quand on veut',
   limitScore:'Score limite',limitRounds:'Nombre de manches',
-  whoPlays:'Qui joue ?',playerName:'Nom du joueur',add:'Ajouter',start:'Commencer la partie',resume:'Revenir à la partie',
+  whoPlays:'Qui joue ?',whichTeams:'Quelles équipes ?',teamName:'Nom de l’équipe',teamsHint:'Une ligne par équipe de deux (par exemple « Papa et Léa »).',playerName:'Nom du joueur',add:'Ajouter',start:'Commencer la partie',resume:'Revenir à la partie',
   finished:'Parties terminées',rematch:'Revanche',changeGame:'Changer de jeu ou de joueurs',
   rounds:'Manches',round:'Manche',total:'Total',
   tableHint:'Touchez une manche pour la corriger. Les points doublés sont en rouge, le meilleur score de chaque manche est souligné.',
@@ -214,6 +216,7 @@ fr:{
   hint_skyjo:'Touchez « a fermé » sous le nom de celui qui a fini la manche. S’il n’a pas strictement le plus petit score (et un score positif), ses points sont doublés.',
   hint_uno:'Entrez seulement les points du gagnant de la manche (la valeur des cartes qui restent aux autres). Les autres cases peuvent rester vides.',
   hint_flip7:'Un joueur qui a sauté (carte en double) marque 0.',
+  hint_dominos:'Entrez seulement les points de l’équipe qui a fini ses dominos : la somme des points qui restent dans la main de l’équipe adverse.',
   noPlayers:'Aucun joueur. Touchez la ligne des règles, en haut, pour en ajouter.',
   rankTitle:'Rang · points de la dernière manche',closed:'a fermé',negP:n=>`Score négatif pour ${n}`,
   noRounds:'Aucune manche pour l’instant.',nRounds:n=>`${n} manches`,
@@ -229,7 +232,7 @@ en:{
   winner:'Winner',fewest:'fewest points',most:'most points',
   gameEnds:'Game ends',endScore:'at a target score',endRounds:'after a number of rounds',endNone:'whenever we want',
   limitScore:'Target score',limitRounds:'Number of rounds',
-  whoPlays:'Who’s playing?',playerName:'Player name',add:'Add',start:'Start the game',resume:'Back to the game',
+  whoPlays:'Who’s playing?',whichTeams:'Which teams?',teamName:'Team name',teamsHint:'One line per team of two (for example “Dad and Léa”).',playerName:'Player name',add:'Add',start:'Start the game',resume:'Back to the game',
   finished:'Finished games',rematch:'Rematch',changeGame:'Change game or players',
   rounds:'Rounds',round:'Round',total:'Total',
   tableHint:'Tap a round to fix it. Doubled points are in red; the best score of each round is underlined.',
@@ -244,6 +247,7 @@ en:{
   hint_skyjo:'Tap “went out” under the name of the player who ended the round. If they don’t have strictly the lowest score (and it’s positive), their points are doubled.',
   hint_uno:'Enter only the round winner’s points (the value of the cards left in the other players’ hands). The other boxes can stay empty.',
   hint_flip7:'A player who busted (duplicate card) scores 0.',
+  hint_dominos:'Enter only the points of the team that played all its dominoes: the total left in the other team’s hands.',
   noPlayers:'No players. Tap the rules line at the top to add some.',
   rankTitle:'Rank · last round points',closed:'went out',negP:n=>`Negative score for ${n}`,
   noRounds:'No rounds yet.',nRounds:n=>`${n} rounds`,
@@ -259,7 +263,7 @@ es:{
   winner:'Gana',fewest:'quien tenga menos puntos',most:'quien tenga más puntos',
   gameEnds:'Fin de la partida',endScore:'al llegar a una puntuación límite',endRounds:'tras un número de rondas',endNone:'cuando queramos',
   limitScore:'Puntuación límite',limitRounds:'Número de rondas',
-  whoPlays:'¿Quién juega?',playerName:'Nombre del jugador',add:'Añadir',start:'Empezar la partida',resume:'Volver a la partida',
+  whoPlays:'¿Quién juega?',whichTeams:'¿Qué equipos?',teamName:'Nombre del equipo',teamsHint:'Una línea por equipo de dos (por ejemplo «Papá y Léa»).',playerName:'Nombre del jugador',add:'Añadir',start:'Empezar la partida',resume:'Volver a la partida',
   finished:'Partidas terminadas',rematch:'Revancha',changeGame:'Cambiar de juego o de jugadores',
   rounds:'Rondas',round:'Ronda',total:'Total',
   tableHint:'Toca una ronda para corregirla. Los puntos duplicados están en rojo; la mejor puntuación de cada ronda está subrayada.',
@@ -274,6 +278,7 @@ es:{
   hint_skyjo:'Toca «cerró» bajo el nombre de quien terminó la ronda. Si no tiene estrictamente la puntuación más baja (y es positiva), sus puntos se duplican.',
   hint_uno:'Introduce solo los puntos de quien ganó la ronda (el valor de las cartas que les quedan a los demás). Las otras casillas pueden quedar vacías.',
   hint_flip7:'Quien se pasó (carta repetida) marca 0.',
+  hint_dominos:'Introduce solo los puntos del equipo que se quedó sin fichas: la suma de los puntos que le quedan en la mano al equipo contrario.',
   noPlayers:'No hay jugadores. Toca la línea de reglas, arriba, para añadirlos.',
   rankTitle:'Posición · puntos de la última ronda',closed:'cerró',negP:n=>`Puntuación negativa para ${n}`,
   noRounds:'Todavía no hay rondas.',nRounds:n=>`${n} rondas`,
@@ -334,12 +339,15 @@ function renderSetup(){
   document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.mode));
   $('rule').value=S.rule;$('end').value=S.end;$('limit').value=S.limit;
   $('limitWrap').hidden=S.end==='none';
+  const teams=TEAMS.includes(S.mode);
   $('limitLbl').textContent=tx(S.end==='rounds'?'limitRounds':'limitScore');
   $('plist').innerHTML=S.players.length?S.players.map(p=>`<div class="pr">
     <input type="color" value="${esc(p.color)}" data-col="${p.id}" aria-label="${esc(tx('colorP',p.name))}">
     <input type="text" value="${esc(p.name)}" data-name="${p.id}" maxlength="20" aria-label="${tx('name')}">
     <button type="button" class="del" data-del="${p.id}" aria-label="${esc(tx('removeP',p.name))}">×</button></div>`).join('')
-    :`<p class="d">${tx('seatOrder')}</p>`;
+    :`<p class="d">${tx(teams?'teamsHint':'seatOrder')}</p>`;
+  $('whoTitle').textContent=tx(teams?'whichTeams':'whoPlays');
+  $('newName').placeholder=tx(teams?'teamName':'playerName');$('newName').setAttribute('aria-label',$('newName').placeholder);
   $('start').textContent=tx(S.rounds.length?'resume':'start');
   $('setupMsg').textContent='';
   $('past').innerHTML=S.past.length?S.past.slice().reverse().map(g=>{
@@ -354,7 +362,7 @@ function renderBanner(){
   b.hidden=true;$('endActs').hidden=!done;
   if(done){
     const best=t[r[0].id],win=r.filter(p=>t[p.id]===best).map(p=>p.name);
-    b.innerHTML=`<b>${tx('wins',win.map(esc).join(tx('and')),win.length)}</b>${tx('overWith',best)}`;
+    b.innerHTML=`<b>${tx('wins',win.map(esc).join(tx('and')),TEAMS.includes(S.mode)?2:win.length)}</b>${tx('overWith',best)}`;
     b.hidden=false;
   }else if(S.end==='score'&&S.rule==='low'&&S.rounds.length&&S.players.length&&Math.max(...S.players.map(p=>t[p.id]))>=S.limit*.8){
     b.innerHTML=`<b>${tx('hot')}</b>${tx('hotTxt',S.limit)}`;b.hidden=false;
@@ -470,7 +478,7 @@ $('form').addEventListener('submit',e=>{
     if(!/^\d+$/.test(raw)){$('msg').textContent=tx('notNumber',p.name);return}
     sc[p.id]=(neg[p.id]?-1:1)*parseInt(raw,10);
   }
-  if(miss.length&&S.mode!=='uno'&&!confirmMissing){confirmMissing=true;$('msg').textContent=tx('missing',miss.join(', '));return}
+  if(miss.length&&!SOLO.includes(S.mode)&&!confirmMissing){confirmMissing=true;$('msg').textContent=tx('missing',miss.join(', '));return}
   const c=S.mode==='skyjo'?closer:'';
   let doubled=null;
   if(c&&S.players.length>1){
