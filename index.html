@@ -76,6 +76,8 @@ header h1{font-size:clamp(28px,6vw,40px)}
     <div class="modes" role="group" aria-label="Jeu">
       <button type="button" data-mode="skyjo">Skyjo</button>
       <button type="button" data-mode="dominos">Dominos</button>
+      <button type="button" data-mode="uno">Uno</button>
+      <button type="button" data-mode="flip7">Flip 7</button>
       <button type="button" data-mode="libre">Autre jeu</button>
     </div>
     <div class="rules">
@@ -142,7 +144,7 @@ header h1{font-size:clamp(28px,6vw,40px)}
   <form class="panel" id="form" autocomplete="off">
     <h2 id="formTitle">Manche 1</h2>
     <div class="rows" id="rows"></div>
-    <p class="hint" id="closeHint">Touchez « a fermé » sous le nom de celui qui a fini la manche. S’il n’a pas strictement le plus petit score (et un score positif), ses points sont doublés.</p>
+    <p class="hint" id="modeHint"></p>
     <div class="acts">
       <button class="go" type="submit" id="submitBtn">Ajouter la manche</button>
       <button type="button" id="cancelEdit" hidden>Annuler la modification</button>
@@ -179,9 +181,15 @@ const COLORS=['#e2402f','#2a6fdb','#1f9d6b','#f0a020','#8b4fd8','#e0559a','#1aa3
 const PRESETS={
   skyjo:{rule:'low',end:'score',limit:100},
   dominos:{rule:'low',end:'score',limit:100},
+  uno:{rule:'high',end:'score',limit:500},
+  flip7:{rule:'high',end:'score',limit:200},
   libre:{rule:'high',end:'none',limit:100}
 };
-const GAMES={skyjo:'Skyjo',dominos:'Dominos',libre:'Autre jeu'};
+const GAMES={skyjo:'Skyjo',dominos:'Dominos',uno:'Uno',flip7:'Flip 7',libre:'Autre jeu'};
+const HINTS={
+  uno:'Entrez seulement les points du gagnant de la manche (la valeur des cartes qui restent aux autres). Les autres cases peuvent rester vides.',
+  flip7:'Un joueur qui a sauté (carte en double) marque 0.'
+};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -255,7 +263,7 @@ function renderForm(){
   $('submitBtn').hidden=done||!S.players.length;
   $('cancelEdit').hidden=editing==null;
   $('undo').hidden=editing!=null||!S.rounds.length;
-  $('closeHint').hidden=!skyjo;
+  $('modeHint').textContent=skyjo?'Touchez « a fermé » sous le nom de celui qui a fini la manche. S’il n’a pas strictement le plus petit score (et un score positif), ses points sont doublés.':done?'':HINTS[S.mode]||'';
   const src=editing!=null?S.rounds[editing]:null;
   closer=src&&src.closer||'';
   if(!S.players.length){$('rows').innerHTML='<p class="d">Aucun joueur. Touchez la ligne des règles, en haut, pour en ajouter.</p>';$('msg').textContent='';return}
@@ -352,7 +360,7 @@ $('form').addEventListener('submit',e=>{
     if(!/^\d+$/.test(raw)){$('msg').textContent=`Le score de ${p.name} n’est pas un nombre.`;return}
     sc[p.id]=(neg[p.id]?-1:1)*parseInt(raw,10);
   }
-  if(miss.length&&!confirmMissing){confirmMissing=true;$('msg').textContent=`Il manque le score de ${miss.join(', ')}. Appuyez encore pour compter 0.`;return}
+  if(miss.length&&S.mode!=='uno'&&!confirmMissing){confirmMissing=true;$('msg').textContent=`Il manque le score de ${miss.join(', ')}. Appuyez encore pour compter 0.`;return}
   const c=S.mode==='skyjo'?closer:'';
   let doubled=null;
   if(c&&S.players.length>1){

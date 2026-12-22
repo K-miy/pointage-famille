@@ -7,7 +7,7 @@ Feuille de pointage pour les jeux de société en famille : Skyjo, dominos ou n'
 ## Fonctionnalités
 
 - Deux écrans : la **préparation** (jeu, règles, joueurs) et la **partie** (classement et saisie au même endroit)
-- Préréglages **Skyjo**, **Dominos** et **Autre jeu**
+- Préréglages **Skyjo**, **Dominos**, **Uno** (le plus de points, 500 ; seul le gagnant de la manche marque, les cases vides comptent 0 sans avertissement), **Flip 7** (le plus de points, 200) et **Autre jeu**
 - Règles configurables : le plus petit ou le plus grand score gagne ; fin à un score limite, après N manches, ou libre. Pendant la partie, les règles tiennent en une ligne qu'on touche pour les modifier
 - Joueurs listés dans l'ordre de la table : chaque ligne montre le rang, le total, la dernière manche et le champ de saisie
 - Skyjo : bouton « a fermé » sur la ligne du joueur ; points doublés automatiquement s'il n'a pas strictement le plus petit score
