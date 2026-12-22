@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fffdf8,#16151a);--ink:light-dark(#1d1b22,#f3f0ea);--soft:light-dark(#6b6575,#a9a3b3);--card:light-dark(#ffffff,#211f27);--line:light-dark(#e7e1d6,#34313c);--tint:light-dark(#f6f2ea,#2a2731);--red:#e2402f;--red2:light-dark(#c42f20,#ff6a57);--blue:#2a6fdb;--yel:#f5b82e}
+:root{color-scheme:light dark;--bg:light-dark(#fffdf8,#16151a);--ink:light-dark(#1d1b22,#f3f0ea);--soft:light-dark(#6b6575,#a9a3b3);--card:light-dark(#ffffff,#211f27);--line:light-dark(#e7e1d6,#34313c);--tint:light-dark(#f6f2ea,#2a2731);--acc:#3a7a74;--red:#e2402f;--red2:light-dark(#c42f20,#ff6a57);--blue:#2a6fdb;--yel:#f5b82e}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -22,7 +22,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .scroll{overflow-x:auto}
 .panel{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;margin-top:16px}
 .panel h2{font-size:26px;margin-bottom:12px}
-.go{background:var(--red);color:#fff;font-size:18px;padding:0 24px}
+.go{background:var(--acc);color:#fff;font-size:18px;padding:0 24px}
 .d{color:var(--soft);font-size:14px}
 .msg{color:var(--red2);font-weight:700;min-height:1.5em;margin-top:8px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -31,7 +31,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <body>
 
 <style>
-header{background:var(--red);color:#fff;padding:16px 0}
+header{background:var(--acc);color:#fff;padding:16px 0}
 header .top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 header h1{font-size:clamp(28px,6vw,40px)}
 .pips{display:inline-flex;gap:4px;vertical-align:middle;margin-right:10px}
@@ -53,7 +53,7 @@ header h1{font-size:clamp(28px,6vw,40px)}
 
 <style>
 .modes{display:flex;gap:8px;flex-wrap:wrap}
-.modes button[aria-pressed=true]{background:var(--red);color:#fff}
+.modes button[aria-pressed=true]{background:var(--acc);color:#fff}
 .rules{display:flex;flex-direction:column;gap:10px;margin-top:14px;font-weight:700}
 .rules label{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .rules select,.rules input{min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--card);padding:0 10px}
